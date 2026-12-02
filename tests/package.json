@@ -1,0 +1,1 @@
+{"dependencies":{"puppeteer-core":"^25.19.0"},"description":"Evaluation harness for SymptomCheck AI — runs 15 symptom-cluster test cases through the real app in headless Chromium and scores top-1 / top-3 / triage accuracy.","name":"symptom-check-ai-eval","private":true,"scripts":{"eval":"node evaluate.js"},"version":"1.0.0"}

@@ -470,10 +470,10 @@ checkBtn.onclick = () => {
   const topTriage = top[0] ? top[0].triage : "self";
   const longDuration = duration >= 3;
   const highFever = fever >= 3;
-  if (redFlags.length > 0 || highFever && selected.has("stiff-neck")) {
+  if (redFlags.length > 0 || highFever && selected.has("stiff-neck") || topTriage === "urgent") {
     level = "red"; title = "🚨 Seek urgent care now";
     text = "Your answers include warning signs that need immediate medical attention. Call your local emergency number or go to an emergency department now — do not wait and see.";
-  } else if (topTriage === "urgent" || (topTriage === "doctor" && (longDuration || fever >= 2)) || (longDuration && top[0] && top[0].pct >= 50) || (age === "senior" && fever >= 2) || (age === "child" && highFever)) {
+  } else if ((topTriage === "doctor" && (longDuration || fever >= 2)) || (longDuration && top[0] && top[0].pct >= 50) || (age === "senior" && fever >= 2) || (age === "child" && highFever)) {
     level = "amber"; title = "🩺 See a doctor soon";
     text = "Your symptoms suggest something that a clinician should check. Book an appointment within the next 24–48 hours — sooner if anything gets worse. If you develop any warning sign below, seek urgent care instead.";
   } else {

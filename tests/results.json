@@ -1,0 +1,466 @@
+{
+  "runAt": "2026-12-02T08:24:37.192Z",
+  "app": "SymptomCheck AI (index.html, 24 conditions, 32 symptoms)",
+  "method": "Headless Chromium (puppeteer-core + hatch sandbox). Each case entered through the real UI: chip clicks + duration/fever/age selects + Check button. Top-3 ranking and triage banner read back from the rendered DOM.",
+  "n": 15,
+  "top1Accuracy": "13/15 = 86.7%",
+  "top3Accuracy": "15/15 = 100.0%",
+  "triageAccuracy": "13/15 = 86.7%",
+  "pageErrors": [],
+  "results": [
+    {
+      "id": "C01",
+      "case": "Common cold",
+      "symptoms": [
+        "Runny nose",
+        "Stuffy nose / congestion",
+        "Sneezing",
+        "Sore throat",
+        "Cough"
+      ],
+      "duration": "1",
+      "fever": "0",
+      "age": "adult",
+      "expected": "Common Cold",
+      "expectedTriage": "home",
+      "top1": "Common Cold",
+      "top1Pct": 86,
+      "top3": [
+        "Common Cold (86%)",
+        "Allergic Rhinitis (Hay Fever) (74%)",
+        "Sinusitis (63%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "home",
+      "triageHit": true,
+      "redFlags": false,
+      "note": "Classic cold cluster: nasal symptoms dominate."
+    },
+    {
+      "id": "C02",
+      "case": "Influenza",
+      "symptoms": [
+        "Fever",
+        "Chills / shivering",
+        "Body aches",
+        "Fatigue / tiredness",
+        "Cough",
+        "Headache"
+      ],
+      "duration": "1",
+      "fever": "2",
+      "age": "adult",
+      "expected": "Influenza (Flu)",
+      "expectedTriage": "doctor",
+      "top1": "Influenza (Flu)",
+      "top1Pct": 94,
+      "top3": [
+        "Influenza (Flu) (94%)",
+        "Pneumonia (75%)",
+        "Tension Headache (72%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "doctor",
+      "triageHit": true,
+      "redFlags": false,
+      "note": "Sudden fever + aches + chills; fever 38-39C should prompt a clinician visit."
+    },
+    {
+      "id": "C03",
+      "case": "COVID-19, mild",
+      "symptoms": [
+        "Fever",
+        "Cough",
+        "Fatigue / tiredness",
+        "Loss of taste or smell",
+        "Sore throat"
+      ],
+      "duration": "1",
+      "fever": "1",
+      "age": "adult",
+      "expected": "COVID-19",
+      "expectedTriage": "home",
+      "top1": "COVID-19",
+      "top1Pct": 77,
+      "top3": [
+        "COVID-19 (77%)",
+        "Bronchitis (69%)",
+        "Influenza (Flu) (57%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "home",
+      "triageHit": true,
+      "redFlags": false,
+      "note": "Loss of taste/smell is the distinguishing symptom; mild case is home-manageable."
+    },
+    {
+      "id": "C04",
+      "case": "Strep throat",
+      "symptoms": [
+        "Sore throat",
+        "Fever",
+        "Swollen glands (neck)",
+        "Headache"
+      ],
+      "duration": "1",
+      "fever": "2",
+      "age": "adult",
+      "expected": "Strep Throat",
+      "expectedTriage": "doctor",
+      "top1": "Strep Throat",
+      "top1Pct": 85,
+      "top3": [
+        "Strep Throat (85%)",
+        "Tonsillitis (85%)",
+        "Influenza (Flu) (37%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "doctor",
+      "triageHit": true,
+      "redFlags": false,
+      "note": "Sore throat + fever + swollen glands, no cough (cough argues against strep)."
+    },
+    {
+      "id": "C05",
+      "case": "Pneumonia",
+      "symptoms": [
+        "Fever",
+        "Cough",
+        "Shortness of breath",
+        "Chest pain or pressure",
+        "Chills / shivering"
+      ],
+      "duration": "2",
+      "fever": "2",
+      "age": "adult",
+      "expected": "Pneumonia",
+      "expectedTriage": "urgent",
+      "top1": "Pneumonia",
+      "top1Pct": 86,
+      "top3": [
+        "Pneumonia (86%)",
+        "Bronchitis (60%)",
+        "Asthma Flare-up (60%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "urgent",
+      "triageHit": true,
+      "redFlags": true,
+      "note": "Fever + cough + breathlessness + chest pain over 4-7 days; emergency."
+    },
+    {
+      "id": "C06",
+      "case": "Gastroenteritis",
+      "symptoms": [
+        "Nausea",
+        "Vomiting",
+        "Diarrhea",
+        "Stomach / abdominal pain",
+        "Loss of appetite",
+        "Fever"
+      ],
+      "duration": "0",
+      "fever": "1",
+      "age": "adult",
+      "expected": "Gastroenteritis (Stomach Bug)",
+      "expectedTriage": "home",
+      "top1": "Appendicitis",
+      "top1Pct": 100,
+      "top3": [
+        "Appendicitis (100%)",
+        "Gastroenteritis (Stomach Bug) (98%)",
+        "Food Poisoning (97%)"
+      ],
+      "top1Hit": false,
+      "top3Hit": true,
+      "triageActual": "urgent",
+      "triageHit": false,
+      "redFlags": false,
+      "note": "Stomach bug; loss of appetite separates it from food poisoning in the KB."
+    },
+    {
+      "id": "C07",
+      "case": "Food poisoning",
+      "symptoms": [
+        "Nausea",
+        "Vomiting",
+        "Diarrhea",
+        "Stomach / abdominal pain",
+        "Chills / shivering",
+        "Fever"
+      ],
+      "duration": "0",
+      "fever": "1",
+      "age": "adult",
+      "expected": "Food Poisoning",
+      "expectedTriage": "home",
+      "top1": "Food Poisoning",
+      "top1Pct": 100,
+      "top3": [
+        "Food Poisoning (100%)",
+        "Gastroenteritis (Stomach Bug) (85%)",
+        "Appendicitis (69%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "home",
+      "triageHit": true,
+      "redFlags": false,
+      "note": "Same gut cluster as C06 but with chills and no appetite loss."
+    },
+    {
+      "id": "C08",
+      "case": "Appendicitis",
+      "symptoms": [
+        "Stomach / abdominal pain",
+        "Nausea",
+        "Loss of appetite",
+        "Fever",
+        "Vomiting"
+      ],
+      "duration": "1",
+      "fever": "1",
+      "age": "adult",
+      "expected": "Appendicitis",
+      "expectedTriage": "urgent",
+      "top1": "Appendicitis",
+      "top1Pct": 100,
+      "top3": [
+        "Appendicitis (100%)",
+        "Gastroenteritis (Stomach Bug) (79%)",
+        "Food Poisoning (77%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "urgent",
+      "triageHit": true,
+      "redFlags": false,
+      "note": "Pain + nausea + appetite loss + low fever; needs emergency care, not a 24-48h appointment."
+    },
+    {
+      "id": "C09",
+      "case": "UTI",
+      "symptoms": [
+        "Pain when urinating",
+        "Stomach / abdominal pain",
+        "Fever",
+        "Nausea"
+      ],
+      "duration": "1",
+      "fever": "1",
+      "age": "adult",
+      "expected": "Urinary Tract Infection (UTI)",
+      "expectedTriage": "doctor",
+      "top1": "Urinary Tract Infection (UTI)",
+      "top1Pct": 93,
+      "top3": [
+        "Urinary Tract Infection (UTI) (93%)",
+        "Appendicitis (69%)",
+        "Food Poisoning (57%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "home",
+      "triageHit": false,
+      "redFlags": false,
+      "note": "Painful urination is the hallmark; UTIs need antibiotics, so a clinician visit is required."
+    },
+    {
+      "id": "C10",
+      "case": "Migraine",
+      "symptoms": [
+        "Headache",
+        "Nausea",
+        "Sensitivity to light",
+        "Dizziness"
+      ],
+      "duration": "0",
+      "fever": "0",
+      "age": "adult",
+      "expected": "Migraine",
+      "expectedTriage": "home",
+      "top1": "Migraine",
+      "top1Pct": 92,
+      "top3": [
+        "Migraine (92%)",
+        "Tension Headache (72%)",
+        "Dehydration (60%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "home",
+      "triageHit": true,
+      "redFlags": false,
+      "note": "Headache + nausea + light sensitivity; typical migraine is home-manageable."
+    },
+    {
+      "id": "C11",
+      "case": "Asthma flare-up",
+      "symptoms": [
+        "Shortness of breath",
+        "Wheezing",
+        "Cough",
+        "Chest pain or pressure"
+      ],
+      "duration": "0",
+      "fever": "0",
+      "age": "adult",
+      "expected": "Asthma Flare-up",
+      "expectedTriage": "urgent",
+      "top1": "Asthma Flare-up",
+      "top1Pct": 100,
+      "top3": [
+        "Asthma Flare-up (100%)",
+        "Bronchitis (60%)",
+        "Pneumonia (57%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "urgent",
+      "triageHit": true,
+      "redFlags": true,
+      "note": "Breathlessness + wheeze + chest pain; emergency red flags."
+    },
+    {
+      "id": "C12",
+      "case": "Eczema",
+      "symptoms": [
+        "Itchy skin",
+        "Skin rash / spots"
+      ],
+      "duration": "3",
+      "fever": "0",
+      "age": "adult",
+      "expected": "Eczema / Contact Dermatitis",
+      "expectedTriage": "doctor",
+      "top1": "Eczema / Contact Dermatitis",
+      "top1Pct": 96,
+      "top3": [
+        "Eczema / Contact Dermatitis (96%)",
+        "Hives (Urticaria) (85%)",
+        "Chickenpox (60%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "doctor",
+      "triageHit": true,
+      "redFlags": false,
+      "note": "Only two symptoms, but both hallmark; rash >1 week should be seen by a clinician."
+    },
+    {
+      "id": "C13",
+      "case": "Sinusitis",
+      "symptoms": [
+        "Stuffy nose / congestion",
+        "Headache",
+        "Runny nose",
+        "Sore throat"
+      ],
+      "duration": "2",
+      "fever": "0",
+      "age": "adult",
+      "expected": "Sinusitis",
+      "expectedTriage": "home",
+      "top1": "Sinusitis",
+      "top1Pct": 72,
+      "top3": [
+        "Sinusitis (72%)",
+        "Common Cold (63%)",
+        "Allergic Rhinitis (Hay Fever) (41%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "home",
+      "triageHit": true,
+      "redFlags": false,
+      "note": "Congestion + headache, 4-7 days; close call with common cold."
+    },
+    {
+      "id": "C14",
+      "case": "Ear infection",
+      "symptoms": [
+        "Ear pain",
+        "Fever",
+        "Headache",
+        "Loss of appetite"
+      ],
+      "duration": "1",
+      "fever": "2",
+      "age": "adult",
+      "expected": "Ear Infection (Otitis Media)",
+      "expectedTriage": "doctor",
+      "top1": "Ear Infection (Otitis Media)",
+      "top1Pct": 83,
+      "top3": [
+        "Ear Infection (Otitis Media) (83%)",
+        "Appendicitis (50%)",
+        "Strep Throat (47%)"
+      ],
+      "top1Hit": true,
+      "top3Hit": true,
+      "triageActual": "doctor",
+      "triageHit": true,
+      "redFlags": false,
+      "note": "Ear pain + fever 38-39C; needs a clinician check."
+    },
+    {
+      "id": "C15",
+      "case": "Dehydration",
+      "symptoms": [
+        "Dizziness",
+        "Fatigue / tiredness",
+        "Headache",
+        "Nausea"
+      ],
+      "duration": "0",
+      "fever": "0",
+      "age": "adult",
+      "expected": "Dehydration",
+      "expectedTriage": "home",
+      "top1": "Tension Headache",
+      "top1Pct": 88,
+      "top3": [
+        "Tension Headache (88%)",
+        "Dehydration (78%)",
+        "Migraine (69%)"
+      ],
+      "top1Hit": false,
+      "top3Hit": true,
+      "triageActual": "home",
+      "triageHit": true,
+      "redFlags": false,
+      "note": "Dizziness + fatigue + headache; overlaps migraine/tension headache."
+    }
+  ],
+  "misses": [
+    {
+      "id": "C06",
+      "case": "Gastroenteritis",
+      "expected": "Gastroenteritis (Stomach Bug)",
+      "top1": "Appendicitis",
+      "expectedTriage": "home",
+      "triageActual": "urgent"
+    },
+    {
+      "id": "C09",
+      "case": "UTI",
+      "expected": "Urinary Tract Infection (UTI)",
+      "top1": "Urinary Tract Infection (UTI)",
+      "expectedTriage": "doctor",
+      "triageActual": "home"
+    },
+    {
+      "id": "C15",
+      "case": "Dehydration",
+      "expected": "Dehydration",
+      "top1": "Tension Headache",
+      "expectedTriage": "home",
+      "triageActual": "home"
+    }
+  ]
+}
