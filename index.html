@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SymptomCheck AI — Understand your symptoms, know what to do next</title>
+<meta name="description" content="SymptomCheck AI helps you understand common symptoms, possible causes, and when to see a doctor. General health information only — not a diagnosis.">
+<style>
+  :root{
+    --teal:#0d9488; --teal-dark:#0f766e; --teal-soft:#ccfbf1;
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --card:#ffffff;
+    --amber-bg:#fffbeb; --amber-line:#f59e0b; --amber-ink:#92400e;
+    --red-bg:#fef2f2; --red-line:#dc2626; --red-ink:#991b1b;
+    --green-bg:#f0fdf4; --green-line:#16a34a; --green-ink:#166534;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:0 18px 64px}
+
+  header{padding:34px 0 8px;text-align:center}
+  .logo{display:inline-flex;align-items:center;gap:10px}
+  .logo-mark{width:46px;height:46px;border-radius:14px;background:var(--teal);display:flex;
+    align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(13,148,136,.35)}
+  .logo-mark svg{width:26px;height:26px}
+  h1{font-size:30px;letter-spacing:-.02em}
+  h1 span{color:var(--teal)}
+  .tagline{color:var(--muted);font-size:16px;margin-top:6px}
+
+  .disclaimer{margin:22px 0 0;border:1.5px solid var(--amber-line);background:var(--amber-bg);
+    border-radius:var(--radius);padding:14px 18px;font-size:14px;color:var(--amber-ink)}
+  .disclaimer strong{display:block;font-size:15px;margin-bottom:2px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;margin-top:20px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+  .step-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+  h2{font-size:20px;margin:4px 0 4px;letter-spacing:-.01em}
+  .hint{color:var(--muted);font-size:14px;margin-bottom:14px}
+
+  .group-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.06em;margin:18px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;
+    font-size:14px;cursor:pointer;user-select:none;transition:all .15s}
+  .chip:hover{border-color:var(--teal);color:var(--teal-dark)}
+  .chip.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+  .chip.flag{border-color:#fecaca}
+  .chip.flag::after{content:" ⚠";font-size:12px}
+  .chip.on.flag{background:var(--red-line);border-color:var(--red-line)}
+
+  .details{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:6px}
+  .field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#334155}
+  .field select,.field input{width:100%;padding:10px 12px;border:1.5px solid var(--line);
+    border-radius:10px;font-size:15px;background:#fff;color:var(--ink)}
+  .field select:focus,.field input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+
+  .check-btn{display:block;width:100%;margin-top:24px;padding:15px;border:none;border-radius:12px;
+    background:var(--teal);color:#fff;font-size:17px;font-weight:700;cursor:pointer;
+    box-shadow:0 6px 18px rgba(13,148,136,.35);transition:background .15s}
+  .check-btn:hover{background:var(--teal-dark)}
+  .check-btn:disabled{background:#94a3b8;box-shadow:none;cursor:not-allowed}
+  .selected-count{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
+
+  /* Results */
+  #results{display:none}
+  .triage{border-radius:var(--radius);padding:20px 22px;border:2px solid;margin-top:20px}
+  .triage h2{font-size:22px}
+  .triage p{margin-top:4px;font-size:15px}
+  .triage.green{background:var(--green-bg);border-color:var(--green-line)}
+  .triage.green h2{color:var(--green-ink)}
+  .triage.amber{background:var(--amber-bg);border-color:var(--amber-line)}
+  .triage.amber h2{color:var(--amber-ink)}
+  .triage.red{background:var(--red-bg);border-color:var(--red-line)}
+  .triage.red h2{color:var(--red-ink)}
+
+  .redflags{margin-top:20px;border:2px solid var(--red-line);background:var(--red-bg);
+    border-radius:var(--radius);padding:18px 22px}
+  .redflags h3{color:var(--red-ink);font-size:17px;margin-bottom:6px}
+  .redflags ul{margin-left:20px;color:#7f1d1d;font-size:14.5px}
+  .redflags li{margin:3px 0}
+
+  .result-card{margin-top:16px}
+  .result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .result-head h3{font-size:19px}
+  .result-head .tag{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .match{text-align:right;flex-shrink:0}
+  .match b{font-size:22px;color:var(--teal-dark)}
+  .match span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .bar{height:8px;background:#e2e8f0;border-radius:99px;margin:12px 0 4px;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#2dd4bf);border-radius:99px}
+  .why{font-size:14px;color:#334155;background:#f1f5f9;border-radius:10px;padding:10px 12px;margin:10px 0}
+  .why b{color:var(--ink)}
+  .result-card h4{font-size:14px;margin:14px 0 6px;color:#334155}
+  .result-card ul{margin-left:20px;font-size:14.5px}
+  .result-card li{margin:3px 0}
+  .duration{font-size:13.5px;color:var(--muted);margin-top:10px}
+
+  .next-steps{margin-top:20px}
+  .actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .btn{flex:1;min-width:160px;padding:13px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;text-align:center}
+  .btn-outline{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .btn-outline:hover{border-color:var(--teal);color:var(--teal-dark)}
+  .btn-solid{background:var(--teal);border:1.5px solid var(--teal);color:#fff}
+  .btn-solid:hover{background:var(--teal-dark)}
+
+  footer{margin-top:36px;text-align:center;color:var(--muted);font-size:13px}
+  footer a{color:var(--teal-dark)}
+  .low-note{background:#f1f5f9;border-radius:10px;padding:12px 14px;font-size:14px;color:#475569;margin-top:16px}
+  @media (max-width:560px){
+    h1{font-size:25px}
+    .card{padding:18px 16px}
+    .result-head{flex-direction:column}
+    .match{text-align:left}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <div class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <h1>SymptomCheck <span>AI</span></h1>
+    </div>
+    <p class="tagline">Understand your symptoms. Know what to do next.</p>
+  </header>
+
+  <div class="disclaimer" role="note">
+    <strong>⚠️ Not a diagnosis — please read first</strong>
+    This tool provides general health information only. It cannot diagnose you and it does not
+    replace a doctor, nurse, or pharmacist. If you feel seriously unwell, call your local
+    emergency number or see a clinician right away.
+  </div>
+
+  <!-- ============ INPUT ============ -->
+  <section class="card" id="input-card">
+    <div class="step-label">Step 1 · Your symptoms</div>
+    <h2>What are you feeling?</h2>
+    <p class="hint">Tap every symptom you have right now. Symptoms marked ⚠ need extra attention.</p>
+    <div id="symptom-groups"></div>
+
+    <div class="step-label" style="margin-top:26px">Step 2 · A little context</div>
+    <h2>How long, and how bad?</h2>
+    <p class="hint">These details help the checker judge urgency. All optional.</p>
+    <div class="details">
+      <div class="field">
+        <label for="duration">How long have you had these symptoms?</label>
+        <select id="duration">
+          <option value="0">Less than 24 hours</option>
+          <option value="1">1–3 days</option>
+          <option value="2">4–7 days</option>
+          <option value="3">More than a week</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fever">Highest temperature (if you have a fever)</label>
+        <select id="fever">
+          <option value="0">No fever / not measured</option>
+          <option value="1">Below 38 °C (100.4 °F)</option>
+          <option value="2">38–39 °C (100.4–102.2 °F)</option>
+          <option value="3">Above 39 °C (102.2 °F)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="age">Age group</label>
+        <select id="age">
+          <option value="adult">Adult (18–64)</option>
+          <option value="child">Child (under 12)</option>
+          <option value="teen">Teen (12–17)</option>
+          <option value="senior">65 or older</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="check-btn" id="check-btn" disabled>Check my symptoms</button>
+    <p class="selected-count" id="selected-count">Select at least one symptom to continue</p>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="results" aria-live="polite">
+    <div class="triage" id="triage-box">
+      <h2 id="triage-title"></h2>
+      <p id="triage-text"></p>
+    </div>
+    <div class="redflags" id="redflags-box" style="display:none">
+      <h3>🚨 Warning signs in your answers — act now</h3>
+      <ul id="redflags-list"></ul>
+      <p style="margin-top:10px;font-size:14px;color:#7f1d1d">If any of these apply, call your local emergency
+      number (e.g. 120 in China, 911 in the US, 999 in the UK) or go to an emergency department immediately.
+      Do not wait to see if it gets better.</p>
+    </div>
+    <div id="conditions-list"></div>
+    <div class="card next-steps">
+      <div class="step-label">What to do next</div>
+      <h2>Your next steps</h2>
+      <ul id="next-steps-list" style="margin-left:20px;font-size:15px"></ul>
+      <div class="actions">
+        <button class="btn btn-outline" id="restart-btn">↺ Start over</button>
+        <button class="btn btn-solid" id="print-btn">⎙ Save / print my results</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>SymptomCheck AI · Built for the AI for Medicine Hackathon (Devpost) by <strong>KyoXJ</strong> (solo).</p>
+    <p style="margin-top:6px">General information only — not medical advice. Content reflects widely published
+    public guidance (CDC, NHS, WHO) on common conditions, simplified for self-check use.</p>
+    <p style="margin-top:6px"><a href="https://github.com/2129984020-eng/symptom-check-ai">View the open-source code on GitHub</a></p>
+  </footer>
+</div>
+
+<script>
+/* ================= Knowledge base =================
+   24 common conditions. Weights: 3 = hallmark symptom, 2 = common, 1 = sometimes.
+   triage: "self" (usually manageable at home), "doctor" (should be seen by a clinician),
+   "urgent" (often needs prompt care). This is general guidance, not a diagnosis. */
+const SYMPTOMS = {
+  "fever":            {label:"Fever", group:"General"},
+  "fatigue":          {label:"Fatigue / tiredness", group:"General"},
+  "chills":           {label:"Chills / shivering", group:"General"},
+  "body-aches":       {label:"Body aches", group:"General"},
+  "dizziness":        {label:"Dizziness", group:"General"},
+  "loss-appetite":    {label:"Loss of appetite", group:"General"},
+  "cough":            {label:"Cough", group:"Breathing & throat"},
+  "sore-throat":      {label:"Sore throat", group:"Breathing & throat"},
+  "runny-nose":       {label:"Runny nose", group:"Breathing & throat"},
+  "stuffy-nose":      {label:"Stuffy nose / congestion", group:"Breathing & throat"},
+  "sneezing":         {label:"Sneezing", group:"Breathing & throat"},
+  "shortness-breath": {label:"Shortness of breath", group:"Breathing & throat", flag:true},
+  "wheezing":         {label:"Wheezing", group:"Breathing & throat"},
+  "chest-pain":       {label:"Chest pain or pressure", group:"Breathing & throat", flag:true},
+  "loss-taste-smell": {label:"Loss of taste or smell", group:"Breathing & throat"},
+  "swollen-glands":   {label:"Swollen glands (neck)", group:"Breathing & throat"},
+  "headache":         {label:"Headache", group:"Pain"},
+  "abdominal-pain":   {label:"Stomach / abdominal pain", group:"Pain"},
+  "joint-pain":       {label:"Joint pain", group:"Pain"},
+  "ear-pain":         {label:"Ear pain", group:"Pain"},
+  "heartburn":        {label:"Heartburn / acid taste", group:"Pain"},
+  "nausea":           {label:"Nausea", group:"Stomach & digestion"},
+  "vomiting":         {label:"Vomiting", group:"Stomach & digestion"},
+  "diarrhea":         {label:"Diarrhea", group:"Stomach & digestion"},
+  "painful-urination":{label:"Pain when urinating", group:"Stomach & digestion"},
+  "rash":             {label:"Skin rash / spots", group:"Skin & eyes"},
+  "itchy-skin":       {label:"Itchy skin", group:"Skin & eyes"},
+  "eye-redness":      {label:"Red, itchy or watery eyes", group:"Skin & eyes"},
+  "stiff-neck":       {label:"Stiff neck", group:"General", flag:true},
+  "confusion":        {label:"Confusion / hard to stay awake", group:"General", flag:true},
+  "blood":            {label:"Blood in vomit or stool", group:"Stomach & digestion", flag:true},
+  "light-sensitivity":{label:"Sensitivity to light", group:"Pain"}
+};
+
+const CONDITIONS = [
+ {name:"Common Cold", tag:"Viral upper-respiratory infection", triage:"self",
+  duration:"Usually 7–10 days, cough can linger 2–3 weeks.",
+  symptoms:{"runny-nose":3,"stuffy-nose":3,"sore-throat":2,"cough":2,"sneezing":3,"headache":1,"fatigue":1,"fever":1,"body-aches":1},
+  care:["Rest and drink plenty of fluids (water, soup, warm tea).","Use saline nasal spray and honey in warm tea for cough (adults and children over 1 year).","Paracetamol or ibuprofen can ease fever and aches — follow the packet dose."],
+  seeDoctor:["Symptoms last more than 10 days without improving.","Fever above 39 °C (102.2 °F) or lasting more than 3 days.","Trouble breathing, wheezing, or a cough that produces blood."]},
+ {name:"Influenza (Flu)", tag:"Viral infection, often hits suddenly", triage:"doctor",
+  duration:"Fever 3–5 days; tiredness and cough can last 2+ weeks.",
+  symptoms:{"fever":3,"chills":3,"body-aches":3,"fatigue":3,"cough":2,"headache":2,"sore-throat":1,"runny-nose":1,"loss-appetite":1},
+  care:["Rest at home — stay away from others until 24 hours after the fever is gone.","Drink fluids often; small sips if you feel sick.","Paracetamol or ibuprofen for fever and aches; avoid aspirin in children."],
+  seeDoctor:["Shortness of breath, chest pain, or confusion.","Fever that returns or lasts more than 4 days.","You are pregnant, over 65, or have asthma, diabetes, or heart disease — ask a doctor early about antiviral treatment."]},
+ {name:"COVID-19", tag:"Viral respiratory infection", triage:"doctor",
+  duration:"Most people recover in 1–2 weeks; fatigue can linger longer.",
+  symptoms:{"fever":2,"cough":3,"fatigue":2,"sore-throat":2,"loss-taste-smell":3,"headache":1,"body-aches":2,"runny-nose":1,"shortness-breath":1,"diarrhea":1},
+  care:["Rest, hydrate, and isolate from others for at least 5 days from symptom start.","Take a COVID test if you have one; retest after 48 hours if negative but symptoms persist.","Paracetamol or ibuprofen for fever and aches."],
+  seeDoctor:["Shortness of breath, chest pain, or lips turning blue.","Fever above 39 °C for more than 3 days.","You are high-risk (older age, chronic illness, immunocompromised) — ask about antiviral treatment quickly."]},
+ {name:"Strep Throat", tag:"Bacterial throat infection", triage:"doctor",
+  duration:"With antibiotics, fever usually eases in 1–2 days; without treatment, 7–10 days.",
+  symptoms:{"sore-throat":3,"fever":3,"swollen-glands":2,"headache":1,"nausea":1,"loss-appetite":1,"body-aches":1,"cough":-2,"runny-nose":-2,"sneezing":-1},
+  care:["Rest your voice, drink warm fluids, and gargle warm salt water.","Paracetamol or ibuprofen for pain and fever.","Do not share cups or utensils while ill."],
+  seeDoctor:["This needs a clinician's test — untreated strep can lead to complications.","Trouble swallowing, drooling, or breathing.","Rash, joint pain, or fever that does not fall after 48 hours on antibiotics."]},
+ {name:"Tonsillitis", tag:"Inflammation of the tonsils, often viral", triage:"doctor",
+  duration:"Usually improves within 3–4 days; up to a week.",
+  symptoms:{"sore-throat":3,"fever":2,"swollen-glands":3,"headache":1,"ear-pain":1,"loss-appetite":1,"fatigue":1},
+  care:["Warm drinks, honey, and throat lozenges can soothe pain.","Gargle warm salt water 2–3 times a day.","Rest and keep drinking fluids even if swallowing hurts."],
+  seeDoctor:["Cannot swallow fluids at all.","Trouble breathing or opening your mouth fully.","Episodes keep coming back several times a year."]},
+ {name:"Sinusitis", tag:"Inflammation of the sinuses", triage:"self",
+  duration:"Viral sinusitis improves in 7–10 days; bacterial can last longer.",
+  symptoms:{"stuffy-nose":3,"headache":2,"runny-nose":2,"sore-throat":1,"cough":1,"fever":1,"fatigue":1,"loss-taste-smell":1},
+  care:["Rinse your nose with saline spray or a neti pot.","Breathe in steam from a hot shower or a bowl of hot water.","Paracetamol or ibuprofen for pain; sleep with your head slightly raised."],
+  seeDoctor:["Symptoms last more than 10 days or get worse after improving.","Severe headache, swelling around the eyes, or vision changes.","Fever above 39 °C (102.2 °F)."]},
+ {name:"Bronchitis", tag:"Inflammation of the airways, often after a cold", triage:"doctor",
+  duration:"Cough can last 2–3 weeks; most cases clear on their own.",
+  symptoms:{"cough":3,"fatigue":2,"chest-pain":1,"fever":1,"shortness-breath":1,"wheezing":1,"body-aches":1,"sore-throat":1},
+  care:["Rest, drink fluids, and avoid smoke and dust.","Honey and warm drinks can calm the cough.","Do not take antibiotics unless a doctor prescribes them — most bronchitis is viral."],
+  seeDoctor:["Coughing up blood or thick yellow-green mucus with high fever.","Shortness of breath or wheezing that is new or worsening.","Cough lasting more than 3 weeks."]},
+ {name:"Pneumonia", tag:"Infection of the lungs — needs medical care", triage:"urgent",
+  duration:"With treatment, fever eases in 2–3 days; full recovery takes weeks.",
+  symptoms:{"fever":3,"cough":3,"shortness-breath":3,"chest-pain":2,"chills":2,"fatigue":2,"body-aches":1,"nausea":1},
+  care:["See a doctor promptly — pneumonia is usually treated with prescribed antibiotics.","Rest completely and drink plenty of fluids.","Do not suppress the cough entirely; it helps clear the lungs."],
+  seeDoctor:["Fast breathing, chest pain, or coughing up blood.","Fever above 39 °C (102.2 °F) with shaking chills.","You are over 65, a child under 5, or have a chronic illness — seek care the same day."]},
+ {name:"Asthma Flare-up", tag:"Airways narrow and swell", triage:"urgent",
+  duration:"Minutes to hours during a flare; control improves with a management plan.",
+  symptoms:{"shortness-breath":3,"wheezing":3,"cough":2,"chest-pain":2,"fatigue":1,"fever":-1},
+  care:["Sit upright and use your reliever inhaler as prescribed.","Loosen tight clothing and move away from triggers (smoke, dust, cold air).","Take slow, steady breaths; do not lie flat."],
+  seeDoctor:["Reliever inhaler is not helping or you need it more often than every 4 hours.","Lips or fingernails look blue, or you cannot speak in full sentences.","This is a new wheeze — get checked the same day."]},
+ {name:"Allergic Rhinitis (Hay Fever)", tag:"Allergy to pollen, dust, or pets", triage:"self",
+  duration:"As long as you are exposed to the allergen; eases with treatment.",
+  symptoms:{"sneezing":3,"runny-nose":3,"eye-redness":3,"stuffy-nose":2,"itchy-skin":1,"cough":1,"fatigue":1},
+  care:["Keep windows closed on high-pollen days and shower after being outside.","Antihistamines (e.g. cetirizine, loratadine) usually help — follow the packet.","Rinse your nose with saline; avoid rubbing itchy eyes."],
+  seeDoctor:["Symptoms do not improve with antihistamines.","Wheezing or shortness of breath starts.","Sinus pain or fever appears — it may be an infection instead."]},
+ {name:"Migraine", tag:"Severe headache, often one-sided", triage:"self",
+  duration:"4–72 hours per episode if untreated.",
+  symptoms:{"headache":3,"nausea":2,"light-sensitivity":3,"dizziness":1,"vomiting":1,"fatigue":1,"fever":-1},
+  care:["Rest in a dark, quiet room and apply a cool cloth to your forehead.","Take pain relief early, at the first sign of an attack.","Drink water and eat something small if you can; avoid known triggers (lack of sleep, skipped meals)."],
+  seeDoctor:["The worst headache of your life, or a sudden 'thunderclap' headache.","Headache with fever, stiff neck, confusion, or weakness.","Migraines more than twice a month, or your usual treatment stops working."]},
+ {name:"Tension Headache", tag:"The most common headache type", triage:"self",
+  duration:"30 minutes to several hours; can recur with stress or poor sleep.",
+  symptoms:{"headache":3,"fatigue":1,"dizziness":1,"body-aches":1,"fever":-1,"vomiting":-1},
+  care:["Rest, hydrate, and take a break from screens.","Gentle neck and shoulder stretches, or a warm compress on the neck.","Paracetamol or ibuprofen usually helps; avoid taking painkillers daily."],
+  seeDoctor:["Headaches more than 15 days a month.","A new pattern of headaches after age 50.","Headache after a head injury, or with fever and stiff neck."]},
+ {name:"Gastroenteritis (Stomach Bug)", tag:"Viral infection of the stomach and gut", triage:"self",
+  duration:"Usually 1–3 days; vomiting eases first, diarrhea last.",
+  symptoms:{"nausea":3,"vomiting":3,"diarrhea":3,"abdominal-pain":2,"fever":1,"fatigue":1,"loss-appetite":2,"body-aches":1},
+  care:["Sip oral rehydration solution or water little and often — small sips beat big gulps.","Rest; eat plain foods (rice, toast, banana) only when you feel ready.","Wash hands carefully — stomach bugs spread easily."],
+  seeDoctor:["No urine for 8+ hours, very dark urine, or extreme thirst (dehydration).","Blood in vomit or stool, or severe abdominal pain.","Symptoms last more than 3 days, or you cannot keep any fluids down."]},
+ {name:"Food Poisoning", tag:"Contaminated food or water", triage:"self",
+  duration:"Usually 12–48 hours after eating the bad food; most cases clear in 1–3 days.",
+  symptoms:{"nausea":3,"vomiting":3,"diarrhea":3,"abdominal-pain":3,"fever":1,"chills":1,"fatigue":1},
+  care:["Rest and replace lost fluids with water or oral rehydration solution.","Avoid solid food until vomiting stops, then eat plain foods.","Do not take anti-diarrhea medicine in the first hours — let your body clear it."],
+  seeDoctor:["Blood in stool or vomit.","High fever above 38.5 °C (101.3 °F) with diarrhea.","You cannot keep fluids down for more than a day."]},
+ {name:"Appendicitis", tag:"Inflamed appendix — needs urgent care", triage:"urgent",
+  duration:"Hours; pain usually gets worse and moves to the lower-right belly.",
+  symptoms:{"abdominal-pain":3,"nausea":2,"vomiting":1,"fever":2,"loss-appetite":3,"diarrhea":-1},
+  care:["Do not eat, drink, or take laxatives — and do not apply a hot pad to your belly.","Lie still and avoid moving around more than needed.","Get to an emergency department as soon as possible."],
+  seeDoctor:["Pain that starts near the belly button and moves to the lower right, getting sharper.","Pain that gets worse when you cough, walk, or press the area.","Fever with vomiting and loss of appetite — seek emergency care."]},
+ {name:"Urinary Tract Infection (UTI)", tag:"Bacterial infection of the urinary tract", triage:"doctor",
+  duration:"With antibiotics, symptoms usually ease in 1–2 days.",
+  symptoms:{"painful-urination":3,"abdominal-pain":2,"fever":1,"nausea":1,"fatigue":1},
+  care:["Drink plenty of water to help flush bacteria.","Do not delay urinating; empty your bladder fully.","Avoid alcohol, caffeine, and spicy food while symptoms last."],
+  seeDoctor:["UTIs usually need antibiotics — see a clinician for a urine test.","Back or side pain, fever, chills, or vomiting (may be a kidney infection).","Symptoms keep coming back, or you are pregnant."]},
+ {name:"Eczema / Contact Dermatitis", tag:"Skin inflammation, often allergic or irritant", triage:"self",
+  duration:"Days to weeks; can flare and settle repeatedly.",
+  symptoms:{"itchy-skin":3,"rash":3,"fatigue":1,"fever":-1},
+  care:["Moisturize daily with a fragrance-free cream, especially after showering.","Avoid scratching — trim nails and wear cotton gloves at night if needed.","Remove the likely trigger (new soap, detergent, lotion) and use lukewarm water to wash."],
+  seeDoctor:["Skin is blistered, weeping, or shows yellow crusts (possible infection).","Rash covers a large area or does not improve in a week.","You cannot sleep because of itching."]},
+ {name:"Hives (Urticaria)", tag:"Allergic skin reaction", triage:"self",
+  duration:"Individual welts fade within 24 hours; the episode can last days.",
+  symptoms:{"rash":3,"itchy-skin":3,"eye-redness":1,"swollen-glands":1,"fever":-1},
+  care:["Antihistamines (e.g. cetirizine) usually calm hives quickly.","Cool compresses and loose clothing help the itching.","Think about what you ate, took, or touched in the last few hours — avoid it."],
+  seeDoctor:["Swelling of the lips, tongue, or face, or trouble breathing — call emergency services.","Hives keep returning for more than 6 weeks.","Hives appear after a new medicine."]},
+ {name:"Chickenpox", tag:"Highly contagious viral infection", triage:"doctor",
+  duration:"Rash appears in waves over 3–5 days; scabs heal in 1–2 weeks.",
+  symptoms:{"rash":3,"itchy-skin":3,"fever":2,"fatigue":2,"headache":1,"loss-appetite":1},
+  care:["Stay home until all spots have crusted over (about 5 days after the rash starts).","Calamine lotion and cool baths can ease itching; keep nails short.","Paracetamol for fever — never give aspirin to children."],
+  seeDoctor:["Spots become very red, hot, or filled with pus.","You are pregnant, a newborn, or immunocompromised and were exposed.","Trouble breathing, severe headache, or drowsiness."]},
+ {name:"Conjunctivitis (Pink Eye)", tag:"Inflamed eye lining, viral/bacterial/allergic", triage:"self",
+  duration:"Viral: 1–2 weeks; bacterial: improves in 2–5 days with drops.",
+  symptoms:{"eye-redness":3,"itchy-skin":1,"fatigue":1},
+  care:["Do not rub your eyes; wash hands often and use separate towels.","Cool compresses soothe irritation; artificial tears can help.","If you wear contact lenses, stop wearing them until it clears."],
+  seeDoctor:["Vision changes, severe eye pain, or sensitivity to light.","Thick yellow-green discharge that glues the eye shut.","Symptoms last more than a week or keep returning."]},
+ {name:"Ear Infection (Otitis Media)", tag:"Infection of the middle ear, common in children", triage:"doctor",
+  duration:"Often improves in 2–3 days; full recovery in about a week.",
+  symptoms:{"ear-pain":3,"fever":2,"headache":1,"fatigue":1,"dizziness":1,"loss-appetite":1},
+  care:["Paracetamol or ibuprofen for pain and fever.","A warm cloth over the ear can soothe the ache.","Keep the ear dry; do not put drops or objects inside."],
+  seeDoctor:["Pain is severe or lasts more than 3 days.","Fluid or blood draining from the ear.","Hearing seems reduced, or infections keep coming back."]},
+ {name:"Muscle Strain", tag:"Overstretched or torn muscle fibers", triage:"self",
+  duration:"Mild strains: a few days; worse strains: 1–3 weeks.",
+  symptoms:{"body-aches":3,"joint-pain":1,"fatigue":1,"fever":-2,"cough":-2,"chills":-1,"sore-throat":-1},
+  care:["Rest the muscle for 1–2 days, then move gently.","Ice for 20 minutes at a time in the first 48 hours, then switch to heat.","Paracetamol or ibuprofen can help; avoid heavy lifting until it heals."],
+  seeDoctor:["You cannot move the limb or bear weight on it.","Numbness, or a visible dent/deformity in the muscle.","Pain is not improving after a week."]},
+ {name:"Dehydration", tag:"Not enough fluid in the body", triage:"self",
+  duration:"Improves within hours once fluids are replaced.",
+  symptoms:{"dizziness":3,"fatigue":2,"headache":2,"nausea":1,"loss-appetite":1,"vomiting":1,"diarrhea":1},
+  care:["Sip water or oral rehydration solution little and often.","Rest in a cool place; avoid alcohol and caffeine.","Eat watery foods such as soup, fruit, and yogurt."],
+  seeDoctor:["No urine for 8+ hours, or urine is very dark.","Confusion, fainting, or a fast heartbeat.","Vomiting prevents you from keeping any fluids down."]},
+ {name:"Acid Reflux (GERD)", tag:"Stomach acid flowing back into the food pipe", triage:"self",
+  duration:"Minutes to hours after eating; can recur for weeks.",
+  symptoms:{"heartburn":3,"chest-pain":1,"sore-throat":1,"cough":1,"nausea":1},
+  care:["Eat smaller meals and avoid eating 3 hours before bed.","Raise the head of your bed slightly; avoid tight belts.","Cut back on spicy food, citrus, coffee, and alcohol for a few days."],
+  seeDoctor:["Trouble swallowing, or food feels stuck.","Chest pain that is new, severe, or spreads to the arm or jaw — call emergency services.","Symptoms more than twice a week for months, or weight loss."]}
+];
+
+const RED_FLAG_RULES = [
+ {symptoms:["chest-pain"], text:"Chest pain or pressure — can signal a heart or lung emergency."},
+ {symptoms:["shortness-breath"], text:"Shortness of breath — especially if sudden, severe, or getting worse."},
+ {symptoms:["confusion"], text:"Confusion or difficulty staying awake — seek emergency care now."},
+ {symptoms:["stiff-neck"], text:"Stiff neck with fever — can signal meningitis; seek emergency care."},
+ {symptoms:["blood"], text:"Blood in vomit or stool — needs same-day medical assessment."},
+ {symptoms:["chest-pain","shortness-breath"], text:"Chest pain together with shortness of breath — call emergency services."},
+ {symptoms:["headache","stiff-neck","fever"], text:"Severe headache with stiff neck and fever — seek emergency care immediately."}
+];
+
+/* ================= App logic ================= */
+const selected = new Set();
+const groupsEl = document.getElementById("symptom-groups");
+const checkBtn = document.getElementById("check-btn");
+const countEl = document.getElementById("selected-count");
+
+// Build symptom chips, grouped
+const groupOrder = ["General","Breathing & throat","Stomach & digestion","Pain","Skin & eyes"];
+groupOrder.forEach(g => {
+  const title = document.createElement("div");
+  title.className = "group-title"; title.textContent = g;
+  groupsEl.appendChild(title);
+  const row = document.createElement("div");
+  row.className = "chips";
+  Object.entries(SYMPTOMS).filter(([,s]) => s.group === g).forEach(([id,s]) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip" + (s.flag ? " flag" : "");
+    chip.textContent = s.label;
+    chip.dataset.id = id;
+    chip.setAttribute("aria-pressed","false");
+    chip.onclick = () => {
+      if (selected.has(id)) { selected.delete(id); chip.classList.remove("on"); chip.setAttribute("aria-pressed","false"); }
+      else { selected.add(id); chip.classList.add("on"); chip.setAttribute("aria-pressed","true"); }
+      updateCount();
+    };
+    row.appendChild(chip);
+  });
+  groupsEl.appendChild(row);
+});
+
+function updateCount(){
+  const n = selected.size;
+  checkBtn.disabled = n === 0;
+  countEl.textContent = n === 0 ? "Select at least one symptom to continue"
+    : n + (n === 1 ? " symptom selected" : " symptoms selected") + " — ready to check";
+}
+
+function matchScore(cond, sel){
+  let matched = 0, total = 0, hallmark = 0;
+  for (const [s,w] of Object.entries(cond.symptoms)){
+    if (w > 0) total += w;              // denominator counts positive weights only
+    if (sel.has(s)){
+      matched += w;                     // negative weights count against the match
+      if (w === 3) hallmark++;
+    }
+  }
+  let pct = total ? matched / total : 0;
+  // small boost when hallmark symptoms match, capped so no result claims 100%
+  if (hallmark > 0) pct = Math.min(1, pct + 0.05 * Math.min(hallmark, 2));
+  return Math.max(0, Math.min(1, pct));
+}
+
+function getRedFlags(sel){
+  const out = [];
+  for (const rule of RED_FLAG_RULES){
+    if (rule.symptoms.every(s => sel.has(s))) out.push(rule.text);
+  }
+  return [...new Set(out)];
+}
+
+checkBtn.onclick = () => {
+  if (selected.size === 0) return;
+  const duration = +document.getElementById("duration").value;
+  const fever = +document.getElementById("fever").value;
+  const age = document.getElementById("age").value;
+
+  // Score conditions. Prefer conditions matching at least 2 symptoms — a single
+  // shared symptom (e.g. body aches alone) is not enough to rank a condition.
+  const scoredAll = CONDITIONS.map(c => ({
+    ...c,
+    pct: Math.round(matchScore(c, selected) * 100),
+    matchedSymptoms: Object.keys(c.symptoms).filter(s => selected.has(s) && c.symptoms[s] > 0)
+  })).filter(c => c.matchedSymptoms.length > 0)
+    .sort((a,b) => b.pct - a.pct || b.matchedSymptoms.length - a.matchedSymptoms.length);
+  const scored = scoredAll.filter(c => c.matchedSymptoms.length >= 2);
+  const ranked = scored.length > 0 ? scored : scoredAll;
+  const top = ranked.slice(0,3);
+  const redFlags = getRedFlags(selected);
+
+  // Triage decision
+  let level, title, text;
+  const topTriage = top[0] ? top[0].triage : "self";
+  const longDuration = duration >= 3;
+  const highFever = fever >= 3;
+  if (redFlags.length > 0 || highFever && selected.has("stiff-neck")) {
+    level = "red"; title = "🚨 Seek urgent care now";
+    text = "Your answers include warning signs that need immediate medical attention. Call your local emergency number or go to an emergency department now — do not wait and see.";
+  } else if (topTriage === "urgent" || (topTriage === "doctor" && (longDuration || fever >= 2)) || (longDuration && top[0] && top[0].pct >= 50) || (age === "senior" && fever >= 2) || (age === "child" && highFever)) {
+    level = "amber"; title = "🩺 See a doctor soon";
+    text = "Your symptoms suggest something that a clinician should check. Book an appointment within the next 24–48 hours — sooner if anything gets worse. If you develop any warning sign below, seek urgent care instead.";
+  } else {
+    level = "green"; title = "🏠 Likely manageable at home";
+    text = "Your symptoms most closely match common, usually mild conditions. Rest, look after yourself with the tips below, and keep an eye on how you feel. If things do not improve or get worse, see a doctor.";
+  }
+
+  // Render triage
+  const triageBox = document.getElementById("triage-box");
+  triageBox.className = "triage " + level;
+  document.getElementById("triage-title").textContent = title;
+  document.getElementById("triage-text").textContent = text;
+
+  // Render red flags
+  const rfBox = document.getElementById("redflags-box");
+  if (redFlags.length > 0){
+    rfBox.style.display = "block";
+    document.getElementById("redflags-list").innerHTML =
+      redFlags.map(f => "<li>" + f + "</li>").join("");
+  } else rfBox.style.display = "none";
+
+  // Render top conditions
+  const listEl = document.getElementById("conditions-list");
+  listEl.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "card";
+  head.innerHTML = "<div class='step-label'>Your results</div><h2>Most likely causes</h2>" +
+    "<p class='hint'>Ranked by how closely your symptoms match each condition. These are possibilities to discuss with a clinician — not a diagnosis.</p>" +
+    (top.length && top[0].pct < 25 ? "<div class='low-note'>⚠️ Your symptoms do not strongly match any one common condition — the match scores below are low. That can happen with early or unusual presentations. If you are worried, or symptoms persist, talk to a clinician rather than relying on this list.</div>" : "");
+  listEl.appendChild(head);
+
+  top.forEach((c,i) => {
+    const card = document.createElement("div");
+    card.className = "card result-card";
+    card.innerHTML =
+      "<div class='result-head'><div><h3>" + (i+1) + ". " + c.name + "</h3>" +
+      "<div class='tag'>" + c.tag + "</div></div>" +
+      "<div class='match'><b>" + c.pct + "%</b><span>match</span></div></div>" +
+      "<div class='bar'><i style='width:" + Math.max(c.pct,4) + "%'></i></div>" +
+      "<div class='why'><b>Why it matches:</b> " + c.matchedSymptoms.map(s => SYMPTOMS[s].label).join(", ") + ".</div>" +
+      "<h4>💡 What helps at home</h4><ul>" + c.care.map(t => "<li>" + t + "</li>").join("") + "</ul>" +
+      "<h4>🩺 See a doctor if…</h4><ul>" + c.seeDoctor.map(t => "<li>" + t + "</li>").join("") + "</ul>" +
+      "<p class='duration'>⏱ Typical course: " + c.duration + "</p>";
+    listEl.appendChild(card);
+  });
+
+  // Next steps
+  const steps = [];
+  if (level === "red") steps.push("Call your local emergency number now, or have someone take you to an emergency department.");
+  else if (level === "amber") steps.push("Book a clinician appointment within 24–48 hours; bring this results page with you.");
+  else steps.push("Rest and follow the self-care tips for your top match above.");
+  steps.push("Watch for the warning signs listed above — if any appear, seek urgent care immediately.");
+  steps.push("If symptoms last longer than expected or keep coming back, get checked even if you feel a bit better.");
+  steps.push("Tell a clinician about any medicines you take and any allergies you have.");
+  document.getElementById("next-steps-list").innerHTML = steps.map(s => "<li>" + s + "</li>").join("");
+
+  // Show results
+  document.getElementById("results").style.display = "block";
+  document.getElementById("results").scrollIntoView({behavior:"smooth"});
+};
+
+document.getElementById("restart-btn").onclick = () => {
+  selected.clear();
+  document.querySelectorAll(".chip.on").forEach(ch => { ch.classList.remove("on"); ch.setAttribute("aria-pressed","false"); });
+  document.getElementById("duration").value = "0";
+  document.getElementById("fever").value = "0";
+  document.getElementById("age").value = "adult";
+  document.getElementById("results").style.display = "none";
+  updateCount();
+  document.getElementById("input-card").scrollIntoView({behavior:"smooth"});
+};
+document.getElementById("print-btn").onclick = () => window.print();
+</script>
+</body>
+</html>
